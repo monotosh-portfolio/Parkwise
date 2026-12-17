@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Reports & Statistics')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: adminTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Reports &amp; Analytics</h1>
+      <p class="text-muted mb-0">Facility utilization, category revenue breakdown, and downloadable reports.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-dark" type="button" data-print><i class="bi bi-printer me-1"></i>Print Report</button>
+      <button class="btn btn-pw" type="button" data-report="#history"><i class="bi bi-download me-1"></i>Download CSV</button>
+    </div>
+  </div>
+
+  <!-- Summary Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-emerald">
+        <div class="pw-kpi-label">Total Revenue</div>
+        <div class="pw-kpi-value text-success" th:text="${'₹' + revenue}">₹0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-blue">
+        <div class="pw-kpi-label">Occupancy Rate</div>
+        <div class="pw-kpi-value" th:text="${occupancyRate + '%'}">0%</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi">
+        <div class="pw-kpi-label">Completed Stays</div>
+        <div class="pw-kpi-value" th:text="${completedCount}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-navy">
+        <div class="pw-kpi-label">Avg Stay Duration</div>
+        <div class="pw-kpi-value" th:text="${avgMinutes + ' min'}">0 min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Breakdown -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="pw-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Performance by Vehicle Category</h5>
+        <div class="table-responsive">
+          <table class="table pw-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Hourly Tariff</th>
+                <th>Total Bays</th>
+                <th>Bookings</th>
+                <th>Paid Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="vt : ${T(com.parkwise.model.VehicleType).values()}">
+                <td class="fw-bold" th:text="${vt}">CAR</td>
+                <td th:text="${'₹' + tariffs.get(vt) + '/hr'}">₹20/hr</td>
+                <td th:text="${slotCounts.get(vt)}">6</td>
+                <td th:text="${bookingCountsByType.get(vt)}">0</td>
+                <td class="fw-bold text-success" th:text="${'₹' + revenueByType.get(vt)}">₹0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="pw-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Facility Utilization Breakdown</h5>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Available Bays</span>
+            <span th:text="${available + ' / ' + total}">0</span>
+          </div>
+          <div class="pw-bar-track">
+            <div class="pw-bar-fill bg-success" th:style="${'width:' + (total == 0 ? 0 : (available * 100 / total)) + '%'}"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Reserved Bays</span>
+            <span th:text="${reserved + ' / ' + total}">0</span>
+          </div>
+          <div class="pw-bar-track">
+            <div class="pw-bar-fill bg-warning" th:style="${'width:' + (total == 0 ? 0 : (reserved * 100 / total)) + '%'}"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Occupied Bays</span>
+            <span th:text="${occupied + ' / ' + total}">0</span>
+          </div>
+          <div class="pw-bar-track">
+            <div class="pw-bar-fill bg-danger" th:style="${'width:' + (total == 0 ? 0 : (occupied * 100 / total)) + '%'}"></div>
+          </div>
+        </div>
+        <div class="small text-muted pt-2 border-top">
+          Cancelled reservations: <strong th:text="${cancelledCount}">0</strong> · Pending revenue: <strong th:text="${'₹' + pendingRevenue}">₹0</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h5 class="fw-bold mb-3">Full Audit Ledger</h5>
+  <div th:replace="~{table :: bookings('/admin/booking')}"></div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

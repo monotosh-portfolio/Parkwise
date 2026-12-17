@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Driver Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: userTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <!-- Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1" th:text="|Welcome back, ${user.name}|">Welcome back</h1>
+      <p class="text-muted mb-0">
+        <span class="fw-semibold text-success" th:text="${available}">0</span> of <span th:text="${total}">0</span> bays available ·
+        Tariffs: Bike ₹<span th:text="${bikeRate}">10</span>/hr · Car ₹<span th:text="${carRate}">20</span>/hr · SUV ₹<span th:text="${suvRate}">30</span>/hr
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-dark" th:href="@{/vehicles}"><i class="bi bi-car-front me-1"></i>My Garage</a>
+      <a class="btn btn-pw" th:href="@{/slots}"><i class="bi bi-grid-3x3-gap me-1"></i>Live Map</a>
+    </div>
+  </div>
+
+  <!-- User KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-emerald">
+        <div class="pw-kpi-label">Available Slots</div>
+        <div class="pw-kpi-value text-success" th:text="${available}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-blue">
+        <div class="pw-kpi-label">Active Bookings</div>
+        <div class="pw-kpi-value" th:text="${activeCount}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi">
+        <div class="pw-kpi-label">Pending Payments</div>
+        <div class="pw-kpi-value text-warning" th:text="${pendingPaymentsCount}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-navy">
+        <div class="pw-kpi-label">Total Paid</div>
+        <div class="pw-kpi-value" th:text="${'₹' + totalSpent}">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book a Slot Form -->
+  <section id="bookingFormSection" class="pw-card p-4 mb-4 pw-animate">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-calendar-plus text-warning me-2"></i>Reserve a Parking Slot</h2>
+        <small class="text-muted">Pick a saved vehicle or enter a plate number, then select a matching free slot.</small>
+      </div>
+    </div>
+
+    <form th:action="@{/book}" method="post" class="row g-3">
+      <div class="col-md-4" th:if="${!vehicles.empty}">
+        <label for="savedVehicleSelect" class="form-label small fw-semibold">Saved Vehicle (Optional)</label>
+        <select class="form-select" id="savedVehicleSelect">
+          <option value="">-- Enter new or select saved --</option>
+          <option th:each="v : ${vehicles}"
+                  th:value="${v.id}"
+                  th:data-number="${v.number}"
+                  th:data-type="${v.type}"
+                  th:data-model="${v.modelName != null ? v.modelName : ''}"
+                  th:text="${v.number + ' (' + v.type + (v.modelName != null ? ' - ' + v.modelName : '') + ')'}">
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="type" class="form-label small fw-semibold">Vehicle Type</label>
+        <select class="form-select" name="type" id="type">
+          <option value="BIKE">BIKE (₹10/hr)</option>
+          <option value="CAR">CAR (₹20/hr)</option>
+          <option value="SUV">SUV (₹30/hr)</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label for="slot" class="form-label small fw-semibold">Available Slot</label>
+        <select class="form-select" name="slotId" id="slot" th:data-preselected="${preselectedSlotId}" required>
+          <option th:each="s : ${slots}"
+                  th:if="${s.status.name() == 'AVAILABLE'}"
+                  th:value="${s.id}"
+                  th:data-type="${s.type}"
+                  th:text="${s.code + ' · ' + s.zone}">C-01</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label for="number" class="form-label small fw-semibold">Vehicle Plate Number</label>
+        <input class="form-control text-uppercase mono" name="number" id="number" placeholder="WB39A1234" required>
+      </div>
+
+      <div class="col-md-4">
+        <label for="modelName" class="form-label small fw-semibold">Vehicle Model (Optional)</label>
+        <input class="form-control" name="modelName" id="modelName" placeholder="e.g. Honda City, Creta">
+      </div>
+
+      <div class="col-md-5">
+        <label for="notes" class="form-label small fw-semibold">Arrival Note (Optional)</label>
+        <input class="form-control" name="notes" id="notes" placeholder="e.g. Arriving in 15 mins">
+      </div>
+
+      <div class="col-md-3 d-flex align-items-end">
+        <button class="btn btn-pw w-100 py-2" type="submit">
+          <i class="bi bi-check2-circle me-1"></i>Reserve Slot
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Quick Slot Picker Grid -->
+  <section class="mb-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0"><i class="bi bi-p-square text-warning me-2"></i>Quick Slot Availability</h2>
+      <input class="form-control form-control-sm" style="max-width: 280px;" data-filter="#quickSlots" data-empty="#quickSlots-empty" placeholder="Search code, zone, type or status">
+    </div>
+    <div class="table-responsive pw-card pw-scroll">
+      <table class="table pw-table" id="quickSlots">
+        <thead>
+          <tr>
+            <th>Bay Code</th>
+            <th>Zone / Level</th>
+            <th>Vehicle Type</th>
+            <th>Hourly Rate</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="s : ${slots}">
+            <td class="fw-bold mono" th:text="${s.code}">C-01</td>
+            <td class="small text-muted" th:text="${s.zone}">Zone B - Level 1</td>
+            <td th:text="${s.type}">CAR</td>
+            <td class="fw-semibold" th:text="${'₹' + s.hourlyRate + '/hr'}">₹20/hr</td>
+            <td>
+              <span class="pw-badge" th:classappend="${'pw-badge-' + s.status.name().toLowerCase()}" th:text="${s.status}">AVAILABLE</span>
+            </td>
+            <td class="text-end">
+              <button th:if="${s.status.name() == 'AVAILABLE'}"
+                      type="button"
+                      class="btn btn-sm btn-outline-dark"
+                      th:data-pick-slot="${s.id}"
+                      th:data-slot-type="${s.type}">
+                Select
+              </button>
+              <span th:unless="${s.status.name() == 'AVAILABLE'}" class="small text-muted">Unavailable</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="quickSlots-empty" class="text-center py-3 text-muted" hidden>No matching slots found.</div>
+  </section>
+
+  <!-- Bookings & History -->
+  <section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0"><i class="bi bi-journal-text text-warning me-2"></i>My Bookings &amp; Active Sessions</h2>
+      <a class="small fw-semibold text-decoration-none" th:href="@{/history}">Full History <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div th:replace="~{table :: bookings('/booking')}"></div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

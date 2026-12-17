@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Error')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="pw-auth-wrap text-center pw-animate">
+  <div class="pw-card p-5">
+    <i class="bi bi-cone-striped text-warning" style="font-size: 3rem;"></i>
+    <h1 class="h3 fw-bold mt-3">Something went wrong</h1>
+    <p class="text-muted" th:text="|Error ${status != null ? status : '500'}. Please verify the address or return home.|">An unexpected error occurred.</p>
+    <div class="d-flex justify-content-center gap-2 mt-3">
+      <a class="btn btn-pw" th:href="@{/}">Go Home</a>
+      <a class="btn btn-outline-dark" th:if="${loggedIn}" th:href="${isAdmin ? '/admin' : '/dashboard'}">Dashboard</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

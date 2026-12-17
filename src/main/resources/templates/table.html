@@ -1,0 +1,103 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="bookings(base)">
+  <div class="d-flex flex-column flex-sm-row gap-2 justify-content-between align-items-sm-center mb-3">
+    <div class="input-group" style="max-width: 360px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+      <input class="form-control" data-filter="#history" data-empty="#history-empty" placeholder="Search plate, driver, slot or status...">
+    </div>
+    <span class="small text-muted" th:text="${(bookings != null ? bookings.size() : 0) + ' record(s)'}">0 record(s)</span>
+  </div>
+
+  <div class="table-responsive pw-card">
+    <table class="table pw-table align-middle" id="history">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Vehicle &amp; Driver</th>
+          <th>Slot</th>
+          <th>Status</th>
+          <th>Entry</th>
+          <th>Exit</th>
+          <th>Duration</th>
+          <th>Rate/hr</th>
+          <th>Fee</th>
+          <th>Payment</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="b : ${bookings}" th:with="r=${b.record}, p=${b.payment}">
+          <td class="fw-semibold text-muted" th:text="${'#' + b.id}">#1</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="pw-plate" th:text="${b.vehicle.number}">WB39A1234</span>
+              <span class="badge bg-light text-dark border" th:text="${b.vehicle.type}">CAR</span>
+            </div>
+            <div class="small text-muted mt-1">
+              <span th:text="${b.vehicle.user.name}">Driver</span>
+              <span th:if="${b.vehicle.modelName != null}" th:text="${' · ' + b.vehicle.modelName}"></span>
+            </div>
+          </td>
+          <td>
+            <span class="fw-bold mono" th:text="${b.slot.displayCode()}">C-01</span>
+            <small class="d-block text-muted" th:text="${b.slot.zone}">Zone B</small>
+          </td>
+          <td>
+            <span class="pw-badge"
+                  th:classappend="${'pw-badge-' + b.status.name().toLowerCase()}"
+                  th:text="${b.status}">RESERVED</span>
+          </td>
+          <td class="small" th:text="${r != null ? #temporals.format(r.entryTime,'dd MMM, HH:mm') : '-'}">-</td>
+          <td class="small" th:text="${r != null and r.exitTime != null ? #temporals.format(r.exitTime,'dd MMM, HH:mm') : '-'}">-</td>
+          <td class="small" th:text="${r != null and r.exitTime != null ? r.durationMinutes + ' min' : (b.status.name() == 'PARKED' ? 'Active' : '-')}">-</td>
+          <td class="small" th:text="${r != null ? '₹' + r.hourlyRate : '₹' + b.slot.hourlyRate}">₹20</td>
+          <td class="fw-bold" th:text="${p != null ? '₹' + p.amount : '-'}">-</td>
+          <td>
+            <span th:if="${p == null}" class="text-muted small">-</span>
+            <span th:if="${p != null and p.paid}" class="pw-badge pw-badge-paid">
+              <i class="bi bi-check-circle-fill"></i>
+              <span th:text="${'Paid (' + (p.paymentMethod != null ? p.paymentMethod : 'UPI') + ')'}">Paid</span>
+            </span>
+            <span th:if="${p != null and !p.paid}" class="pw-badge pw-badge-pending">
+              <i class="bi bi-hourglass-split"></i> Pending
+            </span>
+          </td>
+          <td class="text-end text-nowrap">
+            <form class="d-inline" th:if="${b.status.name() == 'RESERVED'}" th:action="@{|${base}/${b.id}/checkin|}" method="post">
+              <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i>Check In</button>
+            </form>
+            <form class="d-inline" th:if="${b.status.name() == 'RESERVED'}" th:action="@{|${base}/${b.id}/cancel|}" method="post" data-confirm="Cancel this reservation and release the slot?">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+            </form>
+            <form class="d-inline" th:if="${b.status.name() == 'PARKED'}" th:action="@{|${base}/${b.id}/checkout|}" method="post" data-confirm="Check out this vehicle and calculate parking fee?">
+              <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Check Out</button>
+            </form>
+            <form class="d-inline-flex align-items-center gap-1" th:if="${p != null and !p.paid}" th:action="@{|${base}/${b.id}/pay|}" method="post" data-confirm="Confirm and record this payment?">
+              <select class="form-select form-select-sm" name="paymentMethod" style="width: auto;" aria-label="Payment method">
+                <option value="UPI">UPI</option>
+                <option value="CARD">Card</option>
+                <option th:if="${base == '/admin/booking'}" value="CASH">Cash</option>
+              </select>
+              <button class="btn btn-sm btn-pw" type="submit" th:text="${base == '/booking' ? 'Pay Now' : 'Mark Paid'}">Pay</button>
+            </form>
+            <a class="btn btn-sm btn-outline-secondary ms-1" th:if="${p != null}" th:href="@{|/receipt/${b.id}|}" title="View Receipt">
+              <i class="bi bi-receipt"></i>
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${bookings.empty}" class="text-center py-5 pw-card mt-2">
+    <i class="bi bi-inbox fs-1 text-muted"></i>
+    <p class="text-muted mt-2 mb-0">No booking records found.</p>
+  </div>
+  <div id="history-empty" class="text-center py-4 text-muted" hidden>
+    No matching records match your search.
+  </div>
+</div>
+</body>
+</html>

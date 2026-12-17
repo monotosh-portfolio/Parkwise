@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Payment Management')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: adminTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Payment Management</h1>
+      <p class="text-muted mb-0">Track collected revenue, settle pending parking fees, and issue receipts.</p>
+    </div>
+    <button class="btn btn-outline-dark" type="button" data-report="#paymentsTable">
+      <i class="bi bi-download me-1"></i>Export Payments CSV
+    </button>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-emerald">
+        <div class="pw-kpi-label">Collected Revenue</div>
+        <div class="pw-kpi-value text-success" th:text="${'₹' + revenue}">₹0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi">
+        <div class="pw-kpi-label">Pending Collection</div>
+        <div class="pw-kpi-value text-warning" th:text="${'₹' + pendingRevenue}">₹0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-blue">
+        <div class="pw-kpi-label">Paid Invoices</div>
+        <div class="pw-kpi-value" th:text="${paidCount}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="pw-kpi kpi-rose">
+        <div class="pw-kpi-label">Pending Invoices</div>
+        <div class="pw-kpi-value text-danger" th:text="${pendingCount}">0</div>
+      </div>
+    </div>
+  </div>
+
+  <form th:action="@{/admin/payments}" method="get" class="pw-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Search Plate, Customer or Ref</label>
+        <input class="form-control" name="q" th:value="${query}" placeholder="Plate, driver name, PW-2026...">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Payment Status</label>
+        <select class="form-select" name="status">
+          <option value="">All Payments</option>
+          <option value="PAID" th:selected="${selectedStatus == 'PAID'}">Paid</option>
+          <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Pending</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-pw-dark w-100" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/payments}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-responsive pw-card">
+    <table class="table pw-table align-middle" id="paymentsTable">
+      <thead>
+        <tr>
+          <th>Receipt Ref</th>
+          <th>Customer</th>
+          <th>Vehicle</th>
+          <th>Slot</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Method</th>
+          <th>Paid At</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="pay : ${payments}">
+          <td class="mono small fw-semibold" th:text="${pay.transactionRef != null ? pay.transactionRef : 'PENDING-' + pay.booking.id}">-</td>
+          <td>
+            <div class="fw-semibold" th:text="${pay.booking.vehicle.user.name}">Driver</div>
+            <small class="text-muted" th:text="${pay.booking.vehicle.user.email}">email</small>
+          </td>
+          <td><span class="pw-plate" th:text="${pay.booking.vehicle.number}">WB39A1234</span></td>
+          <td class="mono fw-bold" th:text="${pay.booking.slot.displayCode()}">C-01</td>
+          <td class="fw-bold" th:text="${'₹' + pay.amount}">₹20</td>
+          <td>
+            <span th:if="${pay.paid}" class="pw-badge pw-badge-paid">Paid</span>
+            <span th:unless="${pay.paid}" class="pw-badge pw-badge-pending">Pending</span>
+          </td>
+          <td th:text="${pay.paymentMethod != null ? pay.paymentMethod : '-'}">-</td>
+          <td class="small" th:text="${pay.paidAt != null ? #temporals.format(pay.paidAt, 'dd MMM, HH:mm') : '-'}">-</td>
+          <td class="text-end text-nowrap">
+            <form th:if="${!pay.paid}" th:action="@{|/admin/booking/${pay.booking.id}/pay|}" method="post" class="d-inline-flex gap-1" data-confirm="Mark this invoice as paid?">
+              <select name="paymentMethod" class="form-select form-select-sm" style="width:auto;">
+                <option value="CASH">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="CARD">Card</option>
+              </select>
+              <button class="btn btn-sm btn-pw" type="submit">Mark Paid</button>
+            </form>
+            <a class="btn btn-sm btn-outline-dark ms-1" th:href="@{|/receipt/${pay.booking.id}|}">
+              <i class="bi bi-receipt"></i>
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${payments.empty}" class="pw-card p-5 text-center mt-3">
+    <p class="text-muted mb-0">No payment transactions match your filter.</p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

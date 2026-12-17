@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Live Parking Slots')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:if="${loggedIn and !isAdmin}" th:replace="~{fragments :: userTabs}"></div>
+<div th:if="${loggedIn and isAdmin}" th:replace="~{fragments :: adminTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Live Parking Slots</h1>
+      <p class="text-muted mb-0">
+        <span class="fw-semibold text-success" th:text="${available}">0</span> available ·
+        <span class="fw-semibold text-warning" th:text="${reserved}">0</span> reserved ·
+        <span class="fw-semibold text-danger" th:text="${occupied}">0</span> occupied out of
+        <span th:text="${total}">0</span> total bays
+      </p>
+    </div>
+    <a class="btn btn-pw" th:href="${isAdmin ? '/admin/slots' : '/dashboard'}">
+      <i class="bi me-1" th:classappend="${isAdmin ? 'bi-sliders' : 'bi-plus-circle'}"></i>
+      <span th:text="${isAdmin ? 'Manage Slots' : 'Book a Slot'}">Book a Slot</span>
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <form th:action="@{/slots}" method="get" class="pw-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search Code or Zone</label>
+        <input class="form-control" name="q" th:value="${query}" placeholder="e.g. C-01, Zone B">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Vehicle Type</label>
+        <select class="form-select" name="type">
+          <option value="">All Types</option>
+          <option value="BIKE" th:selected="${selectedType == 'BIKE'}">BIKE (₹10/hr)</option>
+          <option value="CAR" th:selected="${selectedType == 'CAR'}">CAR (₹20/hr)</option>
+          <option value="SUV" th:selected="${selectedType == 'SUV'}">SUV (₹30/hr)</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select class="form-select" name="status">
+          <option value="">All Statuses</option>
+          <option value="AVAILABLE" th:selected="${selectedStatus == 'AVAILABLE'}">AVAILABLE</option>
+          <option value="RESERVED" th:selected="${selectedStatus == 'RESERVED'}">RESERVED</option>
+          <option value="OCCUPIED" th:selected="${selectedStatus == 'OCCUPIED'}">OCCUPIED</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-pw-dark w-100" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" th:href="@{/slots}" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Slot Cards Grid -->
+  <div class="row g-3">
+    <div class="col-6 col-md-4 col-lg-3" th:each="s : ${filteredSlots}">
+      <div class="pw-slot-card" th:classappend="${'status-' + s.status}">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="fs-4 fw-bold mono" th:text="${s.code}">C-01</div>
+            <div class="small text-muted" th:text="${s.zone}">Zone B - Level 1</div>
+          </div>
+          <span class="pw-badge" th:classappend="${'pw-badge-' + s.status.name().toLowerCase()}" th:text="${s.status}">AVAILABLE</span>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-3">
+          <span class="small fw-semibold">
+            <i class="bi me-1" th:classappend="${s.type.name() == 'BIKE' ? 'bi-bicycle' : (s.type.name() == 'SUV' ? 'bi-truck-front' : 'bi-car-front')}"></i>
+            <span th:text="${s.type + ' · ₹' + s.hourlyRate + '/hr'}">CAR · ₹20/hr</span>
+          </span>
+          <a th:if="${s.status.name() == 'AVAILABLE' and !isAdmin}"
+             th:href="@{|/dashboard?slotId=${s.id}|}"
+             class="btn btn-sm btn-pw">Book</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${filteredSlots.empty}" class="pw-card p-5 text-center mt-3">
+    <i class="bi bi-search fs-1 text-muted"></i>
+    <h5 class="mt-3">No parking slots match your filters</h5>
+    <a class="btn btn-outline-dark mt-2" th:href="@{/slots}">Show All Slots</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

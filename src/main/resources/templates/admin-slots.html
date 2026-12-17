@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Manage Slots')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: adminTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Parking Slot Management</h1>
+      <p class="text-muted mb-0">Add new bays, edit zones/vehicle categories, or retire available slots.</p>
+    </div>
+  </div>
+
+  <!-- Add New Slot -->
+  <div class="pw-card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-plus-circle text-warning me-2"></i>Add New Parking Slot</h2>
+    <form th:action="@{/admin/slot}" method="post" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label for="newCode" class="form-label small fw-semibold">Slot Code</label>
+        <input id="newCode" class="form-control text-uppercase mono" name="code" placeholder="e.g. C-07" maxlength="10" required>
+      </div>
+      <div class="col-md-3">
+        <label for="newType" class="form-label small fw-semibold">Vehicle Type</label>
+        <select id="newType" class="form-select" name="type">
+          <option value="BIKE">BIKE (₹10/hr)</option>
+          <option value="CAR" selected>CAR (₹20/hr)</option>
+          <option value="SUV">SUV (₹30/hr)</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="newZone" class="form-label small fw-semibold">Zone / Floor</label>
+        <input id="newZone" class="form-control" name="zone" placeholder="e.g. Zone B - Level 1">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-pw w-100" type="submit">Add Slot</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filter Bar -->
+  <form th:action="@{/admin/slots}" method="get" class="pw-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search Code or Zone</label>
+        <input class="form-control" name="q" th:value="${query}" placeholder="Code or zone">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Vehicle Type</label>
+        <select class="form-select" name="type">
+          <option value="">All Types</option>
+          <option value="BIKE" th:selected="${selectedType == 'BIKE'}">BIKE</option>
+          <option value="CAR" th:selected="${selectedType == 'CAR'}">CAR</option>
+          <option value="SUV" th:selected="${selectedType == 'SUV'}">SUV</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select class="form-select" name="status">
+          <option value="">All Statuses</option>
+          <option value="AVAILABLE" th:selected="${selectedStatus == 'AVAILABLE'}">AVAILABLE</option>
+          <option value="RESERVED" th:selected="${selectedStatus == 'RESERVED'}">RESERVED</option>
+          <option value="OCCUPIED" th:selected="${selectedStatus == 'OCCUPIED'}">OCCUPIED</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-pw-dark w-100" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/slots}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Slots Table -->
+  <div class="table-responsive pw-card">
+    <table class="table pw-table align-middle">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Vehicle Type</th>
+          <th>Zone / Floor</th>
+          <th>Rate</th>
+          <th>Status</th>
+          <th class="text-end">Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${filteredSlots}">
+          <td colspan="6" class="p-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-2">
+              <form th:action="@{/admin/slot}" method="post" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+                <input type="hidden" name="id" th:value="${s.id}">
+                <input class="form-control form-control-sm mono fw-bold" style="max-width:110px;" name="code" th:value="${s.code}" required>
+                <select class="form-select form-select-sm" style="max-width:120px;" name="type">
+                  <option value="BIKE" th:selected="${s.type.name() == 'BIKE'}">BIKE</option>
+                  <option value="CAR" th:selected="${s.type.name() == 'CAR'}">CAR</option>
+                  <option value="SUV" th:selected="${s.type.name() == 'SUV'}">SUV</option>
+                </select>
+                <input class="form-control form-control-sm" style="max-width:200px;" name="zone" th:value="${s.zone}" placeholder="Zone">
+                <span class="small text-muted" th:text="${'₹' + s.hourlyRate + '/hr'}">₹20/hr</span>
+                <span class="pw-badge" th:classappend="${'pw-badge-' + s.status.name().toLowerCase()}" th:text="${s.status}">AVAILABLE</span>
+                <button class="btn btn-sm btn-outline-primary ms-auto" type="submit" th:disabled="${s.status.name() != 'AVAILABLE'}">Save</button>
+              </form>
+              <form th:action="@{|/admin/slot/${s.id}/delete|}" method="post" data-confirm="Retire this parking slot?">
+                <button class="btn btn-sm btn-outline-danger" type="submit" th:disabled="${s.status.name() != 'AVAILABLE'}">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${filteredSlots.empty}" class="pw-card p-4 text-center text-muted mt-3">
+    No parking slots match the selected filter.
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

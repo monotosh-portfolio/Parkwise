@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='My Profile')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: userTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4" style="max-width: 780px;">
+  <h1 class="h2 fw-bold mb-4">My Driver Profile</h1>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="pw-card p-4 text-center h-100">
+        <div class="pw-logo-badge mx-auto mb-3" style="width:60px;height:60px;font-size:1.5rem;"
+             th:text="${#strings.substring(user.name, 0, 1).toUpperCase()}">D</div>
+        <h5 class="fw-bold mb-1" th:text="${user.name}">Demo Driver</h5>
+        <div class="small text-muted mb-3" th:text="${user.email}">user@parkwise.com</div>
+        <span class="pw-badge pw-badge-active mb-3">USER ACCOUNT</span>
+        <div class="border-top pt-3 small text-muted d-flex justify-content-around">
+          <div><strong class="d-block text-dark fs-5" th:text="${vehiclesCount}">0</strong>Vehicles</div>
+          <div><strong class="d-block text-dark fs-5" th:text="${bookingsCount}">0</strong>Bookings</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="pw-card p-4">
+        <h5 class="fw-bold mb-3">Update Account Information</h5>
+        <form th:action="@{/profile}" method="post">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Email Address (Read-only)</label>
+            <input class="form-control bg-light" th:value="${user.email}" readonly>
+          </div>
+          <div class="mb-3">
+            <label for="profName" class="form-label small fw-semibold">Full Name</label>
+            <input id="profName" class="form-control" name="name" th:value="${user.name}" minlength="2" required>
+          </div>
+          <div class="mb-3">
+            <label for="profPhone" class="form-label small fw-semibold">10-Digit Phone Number</label>
+            <input id="profPhone" class="form-control" name="phone" th:value="${user.phone}" pattern="\d{10}" required>
+          </div>
+          <div class="mb-3">
+            <label for="profPass" class="form-label small fw-semibold">New Password (Optional)</label>
+            <div class="input-group">
+              <input id="profPass" class="form-control" type="password" name="password" placeholder="Leave blank to keep current password" minlength="8" maxlength="64">
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="profPass" aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button class="btn btn-pw px-4" type="submit">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>
