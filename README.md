@@ -6,6 +6,21 @@ It supports live parking bay availability, driver vehicle registration, slot res
 
 ---
 
+## 🌐 Live Demo
+
+**Visit PARKWISE Live Website:**
+
+https://parkwise-4qmr.onrender.com
+
+## 💻 GitHub Repository
+
+https://github.com/monotosh-portfolio/ParkWise
+
+## 👨‍💻 Developer
+
+Developed by Monotosh Ghosh
+
+---
 ## Key Features
 
 ### Driver / Customer Portal
