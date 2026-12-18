@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Admin Console')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: adminTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Admin Operations Console</h1>
+      <p class="text-muted mb-0">Live facility telemetry, gate entry/exit control, and revenue overview.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-dark" th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line me-1"></i>View Reports</a>
+      <a class="btn btn-pw" th:href="@{/admin/slots}"><i class="bi bi-plus-lg me-1"></i>Manage Slots</a>
+    </div>
+  </div>
+
+  <!-- Admin KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="pw-kpi kpi-navy">
+        <div class="pw-kpi-label">Total Bays</div>
+        <div class="pw-kpi-value" th:text="${total}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="pw-kpi kpi-emerald">
+        <div class="pw-kpi-label">Available</div>
+        <div class="pw-kpi-value text-success" th:text="${available}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="pw-kpi">
+        <div class="pw-kpi-label">Reserved</div>
+        <div class="pw-kpi-value text-warning" th:text="${reserved}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="pw-kpi kpi-rose">
+        <div class="pw-kpi-label">Occupied</div>
+        <div class="pw-kpi-value text-danger" th:text="${occupied}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="pw-kpi kpi-blue">
+        <div class="pw-kpi-label">Customers</div>
+        <div class="pw-kpi-value" th:text="${customerCount}">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="pw-kpi kpi-emerald">
+        <div class="pw-kpi-label">Paid Revenue</div>
+        <div class="pw-kpi-value text-success" th:text="${'₹' + revenue}">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Walk-In Direct Gate Entry -->
+    <div class="col-lg-5">
+      <div class="pw-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-1"><i class="bi bi-door-open text-warning me-2"></i>Direct Gate Vehicle Entry</h2>
+        <p class="small text-muted mb-3">Check in a walk-in customer immediately and start the parking timer.</p>
+        <form th:action="@{/admin/entry}" method="post" class="row g-3">
+          <div class="col-12">
+            <label for="entryCustomer" class="form-label small fw-semibold">Customer</label>
+            <select id="entryCustomer" name="userId" class="form-select" required>
+              <option th:each="c : ${customers}" th:if="${c.enabled}" th:value="${c.id}"
+                      th:text="${c.name + ' (' + c.email + ')'}">Demo Driver</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="type" class="form-label small fw-semibold">Vehicle Type</label>
+            <select id="type" name="type" class="form-select">
+              <option value="BIKE">BIKE</option>
+              <option value="CAR" selected>CAR</option>
+              <option value="SUV">SUV</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="slot" class="form-label small fw-semibold">Available Bay</label>
+            <select id="slot" name="slotId" class="form-select" required>
+              <option th:each="s : ${slots}" th:if="${s.status.name() == 'AVAILABLE'}"
+                      th:value="${s.id}" th:data-type="${s.type}"
+                      th:text="${s.code + ' · ' + s.zone}">C-01</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="entryPlate" class="form-label small fw-semibold">Plate Number</label>
+            <input id="entryPlate" name="number" class="form-control text-uppercase mono" placeholder="WB39A1234" required>
+          </div>
+          <div class="col-6">
+            <label for="entryModel" class="form-label small fw-semibold">Model (Optional)</label>
+            <input id="entryModel" name="modelName" class="form-control" placeholder="e.g. Swift">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-pw w-100" type="submit">
+              <i class="bi bi-check2-square me-1"></i>Check In Vehicle Now
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Live Lot Map + Occupancy -->
+    <div class="col-lg-7">
+      <div class="pw-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-warning me-2"></i>Live Facility Bay Status</h2>
+            <small class="text-muted" th:text="${'Current occupancy: ' + occupancyRate + '% · Pending fees: ₹' + pendingRevenue}">Occupancy</small>
+          </div>
+          <a class="small fw-semibold text-decoration-none" th:href="@{/admin/slots}">Edit Slots <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="pw-lot-grid">
+          <div th:each="s : ${slots}" class="pw-bay" th:classappend="${s.status}" th:title="${s.code + ' · ' + s.type + ' · ' + s.status}">
+            <span th:text="${s.code}">C-01</span>
+            <span class="pw-bay-type" th:text="${s.type}">CAR</span>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-3 small text-muted">
+          <span><i class="bi bi-square-fill text-success me-1"></i>Available (<span th:text="${available}">0</span>)</span>
+          <span><i class="bi bi-square-fill text-warning me-1"></i>Reserved (<span th:text="${reserved}">0</span>)</span>
+          <span><i class="bi bi-square-fill text-danger me-1"></i>Occupied (<span th:text="${occupied}">0</span>)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings -->
+  <section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0"><i class="bi bi-clock-history text-warning me-2"></i>Recent Bookings &amp; Active Gate Activity</h2>
+      <a class="small fw-semibold text-decoration-none" th:href="@{/admin/bookings}">View All (<span th:text="${totalBookingsCount}">0</span>) <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div th:replace="~{table :: bookings('/admin/booking')}"></div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

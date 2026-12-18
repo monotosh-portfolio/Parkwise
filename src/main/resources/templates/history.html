@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Parking History')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: userTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">My Parking History</h1>
+      <p class="text-muted mb-0">Track reservations, active parked durations, fees, and digital receipts.</p>
+    </div>
+    <button class="btn btn-outline-dark" type="button" data-report="#history">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </button>
+  </div>
+
+  <form th:action="@{/history}" method="get" class="pw-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Search Plate or Slot</label>
+        <input class="form-control" name="q" th:value="${query}" placeholder="e.g. WB39A1234, C-01">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Booking Status</label>
+        <select class="form-select" name="status">
+          <option value="">All Statuses</option>
+          <option value="RESERVED" th:selected="${selectedStatus == 'RESERVED'}">RESERVED</option>
+          <option value="PARKED" th:selected="${selectedStatus == 'PARKED'}">PARKED</option>
+          <option value="COMPLETED" th:selected="${selectedStatus == 'COMPLETED'}">COMPLETED</option>
+          <option value="CANCELLED" th:selected="${selectedStatus == 'CANCELLED'}">CANCELLED</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-pw-dark w-100" type="submit">Apply Filter</button>
+        <a class="btn btn-outline-secondary" th:href="@{/history}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div th:replace="~{table :: bookings('/booking')}"></div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

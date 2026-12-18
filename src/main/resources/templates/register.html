@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Register')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="pw-auth-wrap pw-animate">
+  <div class="pw-card p-4 p-sm-5">
+    <div class="text-center mb-4">
+      <span class="pw-logo-badge mb-2" style="width:46px;height:46px;font-size:1.3rem;">P</span>
+      <h1 class="h3 fw-bold mb-1">Create Driver Account</h1>
+      <p class="text-muted small mb-0">Book parking slots in seconds and track your stays</p>
+    </div>
+
+    <form th:action="@{/register}" method="post">
+      <div class="mb-3">
+        <label for="regName" class="form-label small fw-semibold">Full Name</label>
+        <input id="regName" class="form-control" name="name" placeholder="e.g. Aarav Sen" minlength="2" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="regEmail" class="form-label small fw-semibold">Email Address</label>
+        <input id="regEmail" class="form-control" type="email" name="email" placeholder="you@example.com" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="regPhone" class="form-label small fw-semibold">Mobile Number (10 digits)</label>
+        <input id="regPhone" class="form-control" name="phone" placeholder="9876543210" pattern="\d{10}" title="Enter a 10-digit mobile number" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="regPassword" class="form-label small fw-semibold">Password (8–64 characters)</label>
+        <div class="input-group">
+          <input id="regPassword" class="form-control" type="password" name="password" placeholder="Create strong password" minlength="8" maxlength="64" required>
+          <button class="btn btn-outline-secondary" type="button" data-toggle-password="regPassword" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="regConfirm" class="form-label small fw-semibold">Confirm Password</label>
+        <input id="regConfirm" class="form-control" type="password" name="confirmPassword" placeholder="Re-enter password" minlength="8" maxlength="64" required>
+      </div>
+
+      <button class="btn btn-pw w-100 py-2 mt-2" type="submit">
+        <i class="bi bi-person-plus me-1"></i>Create Account
+      </button>
+    </form>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      Already have an account? <a class="fw-semibold text-decoration-none" th:href="@{/login}">Sign in</a>
+    </p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

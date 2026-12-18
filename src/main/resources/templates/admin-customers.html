@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Customer Management')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: adminTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Customer Management</h1>
+      <p class="text-muted mb-0">Inspect registered drivers, view parking history, and manage account access.</p>
+    </div>
+    <form th:action="@{/admin/customers}" method="get" class="d-flex gap-2">
+      <input class="form-control" name="q" th:value="${query}" placeholder="Search name, email or phone">
+      <button class="btn btn-pw-dark" type="submit">Search</button>
+      <a class="btn btn-outline-secondary" th:href="@{/admin/customers}" th:if="${!query.isEmpty()}">Reset</a>
+    </form>
+  </div>
+
+  <div class="table-responsive pw-card">
+    <table class="table pw-table align-middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Bookings</th>
+          <th>Total Paid</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td class="fw-semibold" th:text="${u.name}">Demo Driver</td>
+          <td class="small" th:text="${u.email}">user@parkwise.com</td>
+          <td class="mono small" th:text="${u.phone}">9000000002</td>
+          <td>
+            <span class="badge" th:classappend="${u.role.name() == 'ADMIN' ? 'bg-dark' : 'bg-secondary'}" th:text="${u.role}">USER</span>
+          </td>
+          <td th:text="${bookingCounts.get(u.id)}">0</td>
+          <td class="fw-semibold" th:text="${'₹' + spentTotals.get(u.id)}">₹0</td>
+          <td>
+            <span class="pw-badge" th:classappend="${u.enabled ? 'pw-badge-active' : 'pw-badge-disabled'}"
+                  th:text="${u.enabled ? 'Active' : 'Disabled'}">Active</span>
+          </td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-dark" th:href="@{|/admin/customers/${u.id}|}">Details</a>
+            <form th:if="${u.role.name() == 'USER'}" th:action="@{|/admin/user/${u.id}/toggle|}" method="post" class="d-inline ms-1">
+              <button class="btn btn-sm" th:classappend="${u.enabled ? 'btn-outline-danger' : 'btn-outline-success'}"
+                      type="submit" th:text="${u.enabled ? 'Disable' : 'Enable'}">Disable</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${users.empty}" class="pw-card p-4 text-center text-muted mt-3">
+    No users match your search query.
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

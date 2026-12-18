@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='Parking Receipt')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-5" style="max-width: 680px;">
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a class="btn btn-outline-dark btn-sm" th:href="${isAdmin ? '/admin/bookings' : '/payments'}">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+    <button class="btn btn-pw btn-sm" type="button" data-print>
+      <i class="bi bi-printer me-1"></i>Print Receipt
+    </button>
+  </div>
+
+  <div class="pw-card p-4 p-sm-5" th:with="r=${booking.record}, p=${booking.payment}">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="pw-logo-badge">P</span>
+          <span class="fs-4 fw-bold">PARKWISE</span>
+        </div>
+        <div class="small text-muted">Official Digital Parking Receipt</div>
+      </div>
+      <div class="text-end">
+        <div class="small text-muted">Receipt No.</div>
+        <div class="fw-bold mono" th:text="${p != null and p.transactionRef != null ? p.transactionRef : 'BOOKING-' + booking.id}">PW-2026-00001</div>
+        <span th:if="${p != null and p.paid}" class="pw-badge pw-badge-paid mt-1">PAID</span>
+        <span th:if="${p != null and !p.paid}" class="pw-badge pw-badge-pending mt-1">PAYMENT PENDING</span>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6">
+        <div class="small text-muted">Driver / Customer</div>
+        <div class="fw-bold" th:text="${booking.vehicle.user.name}">Demo Driver</div>
+        <div class="small text-muted" th:text="${booking.vehicle.user.email}">user@parkwise.com</div>
+        <div class="small text-muted" th:text="${booking.vehicle.user.phone}">9000000002</div>
+      </div>
+      <div class="col-sm-6 text-sm-end">
+        <div class="small text-muted">Vehicle &amp; Bay</div>
+        <div><span class="pw-plate" th:text="${booking.vehicle.number}">WB39A1234</span></div>
+        <div class="small fw-semibold mt-1" th:text="${booking.vehicle.type + (booking.vehicle.modelName != null ? ' · ' + booking.vehicle.modelName : '')}">CAR</div>
+        <div class="small text-muted" th:text="${'Slot ' + booking.slot.displayCode() + ' (' + booking.slot.zone + ')'}">Slot C-01</div>
+      </div>
+    </div>
+
+    <div class="bg-light rounded-3 p-3 border mb-4" th:if="${r != null}">
+      <div class="row g-2 small">
+        <div class="col-6 text-muted">Entry Time</div>
+        <div class="col-6 text-end fw-semibold" th:text="${#temporals.format(r.entryTime, 'dd MMM yyyy, HH:mm:ss')}">-</div>
+        <div class="col-6 text-muted">Exit Time</div>
+        <div class="col-6 text-end fw-semibold" th:text="${r.exitTime != null ? #temporals.format(r.exitTime, 'dd MMM yyyy, HH:mm:ss') : 'Currently Parked'}">-</div>
+        <div class="col-6 text-muted">Total Duration</div>
+        <div class="col-6 text-end fw-semibold" th:text="${r.exitTime != null ? r.durationMinutes + ' minutes' : '-'}">-</div>
+        <div class="col-6 text-muted">Tariff Applied</div>
+        <div class="col-6 text-end fw-semibold" th:text="${'₹' + r.hourlyRate + ' / started hour'}">₹20 / started hour</div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+      <div>
+        <div class="small text-muted">Payment Method</div>
+        <div class="fw-semibold" th:text="${p != null and p.paymentMethod != null ? p.paymentMethod : 'Unpaid'}">UPI</div>
+      </div>
+      <div class="text-end">
+        <div class="small text-muted">Total Amount</div>
+        <div class="fs-2 fw-bold text-dark" th:text="${p != null ? '₹' + p.amount : 'Pending Checkout'}">₹20</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

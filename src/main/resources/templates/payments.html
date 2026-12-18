@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='My Payments')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: userTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Payments &amp; Invoices</h1>
+      <p class="text-muted mb-0">Settle pending parking charges and view official receipts.</p>
+    </div>
+    <form th:action="@{/payments}" method="get" class="d-flex gap-2">
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="" th:selected="${selectedStatus == ''}">All Bills</option>
+        <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Pending Only</option>
+        <option value="PAID" th:selected="${selectedStatus == 'PAID'}">Paid Only</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="pw-kpi kpi-emerald">
+        <div class="pw-kpi-label">Total Paid</div>
+        <div class="pw-kpi-value text-success" th:text="${'₹' + paidTotal}">₹0</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="pw-kpi">
+        <div class="pw-kpi-label">Pending Balance</div>
+        <div class="pw-kpi-value text-warning" th:text="${'₹' + pendingTotal}">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive pw-card">
+    <table class="table pw-table align-middle">
+      <thead>
+        <tr>
+          <th>Receipt Ref</th>
+          <th>Vehicle</th>
+          <th>Slot</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Method</th>
+          <th>Paid At</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="pay : ${payments}">
+          <td class="mono small fw-semibold" th:text="${pay.transactionRef != null ? pay.transactionRef : 'PENDING-' + pay.booking.id}">PW-2026-00001</td>
+          <td>
+            <span class="pw-plate" th:text="${pay.booking.vehicle.number}">WB39A1234</span>
+            <small class="ms-1 text-muted" th:text="${pay.booking.vehicle.type}">CAR</small>
+          </td>
+          <td class="mono fw-bold" th:text="${pay.booking.slot.displayCode()}">C-01</td>
+          <td class="fw-bold" th:text="${'₹' + pay.amount}">₹20</td>
+          <td>
+            <span th:if="${pay.paid}" class="pw-badge pw-badge-paid">Paid</span>
+            <span th:unless="${pay.paid}" class="pw-badge pw-badge-pending">Pending</span>
+          </td>
+          <td th:text="${pay.paymentMethod != null ? pay.paymentMethod : '-'}">-</td>
+          <td class="small" th:text="${pay.paidAt != null ? #temporals.format(pay.paidAt, 'dd MMM yyyy, HH:mm') : '-'}">-</td>
+          <td class="text-end text-nowrap">
+            <form th:if="${!pay.paid}" th:action="@{|/booking/${pay.booking.id}/pay|}" method="post" class="d-inline-flex gap-1" data-confirm="Confirm simulated payment?">
+              <select name="paymentMethod" class="form-select form-select-sm" style="width:auto;">
+                <option value="UPI">UPI</option>
+                <option value="CARD">Card</option>
+              </select>
+              <button class="btn btn-sm btn-pw" type="submit">Pay Now</button>
+            </form>
+            <a class="btn btn-sm btn-outline-dark ms-1" th:href="@{|/receipt/${pay.booking.id}|}">
+              <i class="bi bi-receipt me-1"></i>Receipt
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${payments.empty}" class="pw-card p-5 text-center mt-3">
+    <i class="bi bi-wallet2 fs-1 text-muted"></i>
+    <p class="text-muted mt-2 mb-0">No payment bills generated yet. Bills are created upon vehicle checkout.</p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

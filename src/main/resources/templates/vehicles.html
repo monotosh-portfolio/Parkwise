@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(pageTitle='My Vehicles')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: userTabs}"></div>
+<div th:replace="~{fragments :: end}"></div>
+
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">My Registered Vehicles</h1>
+      <p class="text-muted mb-0">Save your vehicles once for faster parking slot reservations.</p>
+    </div>
+    <a class="btn btn-pw" th:href="@{/dashboard}"><i class="bi bi-calendar-plus me-1"></i>Book a Slot</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="pw-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-warning me-2"></i>Register New Vehicle</h5>
+        <form th:action="@{/vehicles/add}" method="post">
+          <div class="mb-3">
+            <label for="vType" class="form-label small fw-semibold">Vehicle Type</label>
+            <select id="vType" name="type" class="form-select">
+              <option value="BIKE">BIKE (₹10/hr)</option>
+              <option value="CAR" selected>CAR (₹20/hr)</option>
+              <option value="SUV">SUV (₹30/hr)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="vNumber" class="form-label small fw-semibold">Registration Plate</label>
+            <input id="vNumber" name="number" class="form-control text-uppercase mono" placeholder="e.g. WB39A1234" required>
+            <div class="form-text">5–12 alphanumeric characters (spaces/hyphens stripped).</div>
+          </div>
+          <div class="mb-3">
+            <label for="vModel" class="form-label small fw-semibold">Make / Model (Optional)</label>
+            <input id="vModel" name="modelName" class="form-control" placeholder="e.g. Hyundai i20">
+          </div>
+          <button class="btn btn-pw w-100" type="submit">Save Vehicle</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="row g-3" th:if="${!vehicles.empty}">
+        <div class="col-md-6" th:each="v : ${vehicles}">
+          <div class="pw-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="pw-plate" th:text="${v.number}">WB39A1234</span>
+                <span class="badge bg-dark" th:text="${v.type}">CAR</span>
+              </div>
+              <div class="fw-semibold" th:text="${v.modelName != null ? v.modelName : 'Standard ' + v.type}">Honda City</div>
+              <div class="small text-muted mt-1" th:if="${v.createdAt != null}"
+                   th:text="${'Added ' + #temporals.format(v.createdAt, 'dd MMM yyyy')}">Added</div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+              <a class="btn btn-sm btn-outline-primary" th:href="@{/dashboard}">Book Slot</a>
+              <form th:action="@{|/vehicles/${v.id}/delete|}" method="post" data-confirm="Remove this vehicle from your garage?">
+                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Remove</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${vehicles.empty}" class="pw-card p-5 text-center">
+        <i class="bi bi-car-front fs-1 text-muted"></i>
+        <h5 class="mt-3">No vehicles saved yet</h5>
+        <p class="text-muted mb-0">Add your bike, car, or SUV using the form to speed up reservations.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>
